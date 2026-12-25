@@ -1,6 +1,6 @@
 # Accounting domain — double-entry general ledger
 
-**Status:** Design baseline; no accounting models, posting service, or database trigger are implemented. Build this foundation before savings/loans accounting integrations.
+**Status:** Phase 3 foundation implemented. Savings, shares, loans and penalties remain out of scope.
 
 ## Ownership and core records
 
@@ -17,6 +17,32 @@ Every posted journal has at least two lines and balances independently per curre
 Within one `transaction.atomic()` and transaction-local tenant RLS context: validate actor and source tenant; lock source/period; verify source eligibility, idempotency, open period, and dates; resolve immutable posting-rule version; validate same-tenant active/postable accounts; construct amounts with `Decimal`; validate line count and per-currency balance; persist entry/lines; perform controlled POSTED transition; write outbox and required audit event; commit. Any required failure rolls back the financial source and journal together. Do not accept arbitrary account IDs or debit/credit lines from untrusted callers.
 
 Source posting identity must be stable and unique under the posting policy. Reversal remains in the same cooperative, references original, preserves actor/time/reason, and does not silently backdate into a closed period. Creator/poster separation is enforced when policy requires it through action permissions and recorded decisions, not role-name checks.
+
+## Phase 3 implementation
+
+The chart, cooperative currency policies, posting-rule versions, periods, journal entries, journal lines, idempotency records and append-only audit events are tenant-owned PostgreSQL tables in `public` under the accepted temporary physical-schema baseline.
+
+### Controlled posting contract
+
+Future operational domains must call `ControlledJournalPostingService.post(JournalPostingRequest)` within the same outer `django.db.transaction.atomic()` used for the source business transaction. They must not insert `JournalEntry` or `JournalLine` records directly. `JournalPostingRequest` carries cooperative and actor IDs, a unique operation key, source transaction identity, posting-rule code/version, period, currency, transaction date and `JournalLineRequest` debit/credit lines.
+
+The caller should establish the cooperative context only through `TenantUnitOfWork` or `set_database_tenant()` inside an active transaction. The posting service revalidates the actor and cooperative permission `accounting.post`, locks period/rule/accounts and creates the journal, lines, audit event and idempotency state atomically.
+
+Reversals use `JournalReversalService.reverse(ReversalRequest)`. A reversal is a new balanced posted journal with opposite debit/credit sides and `reverse_of_id` pointing to the original journal. The original journal is marked `REVERSED` by a tenant-context and permission-checked security-definer database function.
+
+### Database enforcement
+
+- RLS and FORCE RLS protect all accounting tables.
+- Composite foreign keys keep accounts, periods, posting-rule versions, journal entries and journal lines inside the same cooperative.
+- A deferred constraint trigger verifies every posted journal has at least two lines and balances independently under the journal currency.
+- A second trigger prevents runtime-role updates/deletes of posted/reversed journals and posted/reversed journal lines.
+- Accounting audit events are append-only.
+- Runtime privileges do not include updates or deletes for journal headers or lines.
+- Period close/reopen operations use security-definer SQL functions that require tenant context and database-checked cooperative permissions.
+
+### Currency policy
+
+The repository does not seed a global currency chart or rounding policy. Each cooperative must explicitly create `CooperativeCurrency` records with ISO-style three-letter code, decimal places and one of `HALF_UP`, `HALF_EVEN`, or `DOWN`. Posting rejects amounts that cannot be represented exactly under the configured policy; it does not silently round financial facts.
 
 ## Close, balances, and tests
 

@@ -17,6 +17,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "coopguard_platform.apps.PlatformConfig",
     "domains.membership.apps.MembershipConfig",
+    "domains.accounting.apps.AccountingConfig",
     "access.apps.AccessConfig",
     "tenancy.apps.TenancyConfig",
 ]

@@ -2,7 +2,7 @@
 
 Backend architecture scaffold for a multi-tenant cooperative management platform.
 
-**Status:** Architecture baseline; not production-ready software. The domain models, migrations, tenant authorization, PostgreSQL RLS, composite foreign keys, accounting posting, workers, and operational controls described here are not yet implemented.
+**Status:** Architecture baseline plus Phase 1, Phase 2 and Phase 3 accounting foundations. Savings, shares, loans and penalties implementations remain out of scope.
 
 ## Architecture documents
 
