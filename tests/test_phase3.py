@@ -5,7 +5,7 @@ from datetime import date, timedelta
 
 import psycopg
 from django.core.exceptions import ValidationError
-from django.db import close_old_connections, connection, transaction
+from django.db import close_old_connections, connection, connections, transaction
 from django.test import TransactionTestCase
 
 from access.models import Permission
@@ -405,6 +405,7 @@ class Phase3AccountingPostgresTests(RuntimeConnectionMixin, TransactionTestCase)
                 errors.append(exc)
             finally:
                 close_old_connections()
+                connections.close_all()
 
         threads = [threading.Thread(target=post_duplicate) for _ in range(2)]
         for thread in threads:

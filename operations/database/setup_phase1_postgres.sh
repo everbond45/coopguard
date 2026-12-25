@@ -29,5 +29,6 @@ docker exec "${CONTAINER}" psql -v ON_ERROR_STOP=1 -U postgres -d postgres \
   -c "GRANT CONNECT ON DATABASE ${DATABASE} TO coopguard_owner, coopguard_runtime"
 docker exec "${CONTAINER}" psql -v ON_ERROR_STOP=1 -U postgres -d "${DATABASE}" <<SQL
 GRANT ALL ON SCHEMA public TO coopguard_owner;
+ALTER SCHEMA public OWNER TO coopguard_owner;
 GRANT USAGE ON SCHEMA public TO coopguard_runtime;
 SQL
