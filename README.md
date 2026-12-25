@@ -45,3 +45,14 @@ export PGRUNTIME_PASSWORD='runtime-password'
 ```
 
 PostgreSQL is mandatory. The tests connect through the restricted runtime role for RLS and composite-FK checks. The owner role is used only to create the test database and apply migrations.
+
+## Phase 2 foundation
+
+The custom Django user, cooperative registry, member profiles, membership episodes, identity links and cooperative/platform authorization are implemented behind domain services.
+
+```sh
+export PGUSER=coopguard_owner
+export PGPASSWORD=owner-password
+python manage.py migrate --settings=config.settings.test
+python manage.py test tests.test_phase2 tenancy.tests --settings=config.settings.test --verbosity=2
+```

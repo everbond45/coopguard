@@ -1,0 +1,1 @@
+"""CoopGuard platform management domain."""
