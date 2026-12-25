@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parents[2]
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "insecure-development-only")
+SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = False
 ALLOWED_HOSTS: list[str] = []
 
@@ -14,6 +14,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "tenancy.apps.TenancyConfig",
 ]
 
 MIDDLEWARE = [
@@ -49,7 +50,7 @@ DATABASES = {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": os.environ.get("PGDATABASE", "coopguard"),
         "USER": os.environ.get("PGUSER", "coopguard"),
-        "PASSWORD": os.environ.get("PGPASSWORD", ""),
+        "PASSWORD": os.environ["PGPASSWORD"],
         "HOST": os.environ.get("PGHOST", "localhost"),
         "PORT": os.environ.get("PGPORT", "5432"),
         "CONN_MAX_AGE": 60,

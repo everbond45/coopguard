@@ -1,6 +1,6 @@
 # Database architecture and data integrity
 
-**Status:** Baseline specification. Physical PostgreSQL schemas and database safeguards are not yet implemented.
+**Status:** Baseline specification. Phase 1 adds a public-schema PostgreSQL POC migration for RLS and tenant-aware composite foreign keys; production domain safeguards remain to be implemented.
 
 ## Topology and ownership
 

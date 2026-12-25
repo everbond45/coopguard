@@ -1,6 +1,6 @@
 # Tenancy and tenant isolation
 
-**Status:** Required design; enforcement is not yet implemented. This scaffold's `ContextVar` is request/job-local state, not authorization and not a database security boundary.
+**Status:** Phase 1 foundation implemented. PostgreSQL RLS and composite-FK POC are executable through migrations and PostgreSQL tests. The tenant context is execution-local state, not authorization; production authorization is still implemented in later phases.
 
 ## Identity and tenant access
 

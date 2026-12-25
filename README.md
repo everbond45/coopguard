@@ -23,3 +23,25 @@ Database settings use `PGDATABASE`, `PGUSER`, `PGPASSWORD`, `PGHOST`, and `PGPOR
 ## Important implementation gate
 
 The directories describe logical ownership, not active PostgreSQL schemas. Django does not automatically map apps to schemas. Before domain tables are introduced, prove and document schema-aware migrations, cross-schema foreign keys, test database lifecycle, RLS, and deployment ordering. Until then, physical tables may remain in `public` as a documented temporary deviation. Never treat a client-supplied cooperative ID as authorization.
+
+## Phase 1 setup
+
+Provision a PostgreSQL database and owner/runtime roles, then set environment variables for the owner migration connection:
+
+```sh
+export DJANGO_SECRET_KEY='a-long-random-secret'
+export DJANGO_ALLOWED_HOSTS='localhost'
+export PGDATABASE='coopguard_phase1'
+export PGHOST='127.0.0.1'
+export PGPORT='55432'
+export PGMIGRATION_USER='coopguard_owner'
+export PGMIGRATION_PASSWORD='owner-password'
+export PGRUNTIME_USER='coopguard_runtime'
+export PGRUNTIME_PASSWORD='runtime-password'
+
+./operations/database/setup_phase1_postgres.sh
+./operations/database/migrate.sh --settings=config.settings.test
+./operations/database/run_phase1_tests.sh --verbosity=2
+```
+
+PostgreSQL is mandatory. The tests connect through the restricted runtime role for RLS and composite-FK checks. The owner role is used only to create the test database and apply migrations.
