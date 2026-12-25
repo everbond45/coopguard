@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coopguard"
+version = "0.1.0"
+description = "Multi-tenant cooperative management backend scaffold"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "Django>=5.2,<5.3",
+    "djangorestframework>=3.16,<4",
+    "psycopg[binary]>=3.2,<4",
+]
+
+[tool.setuptools.packages.find]
+include = ["config*", "tenancy*", "identity*", "access*", "domains*", "data*", "infrastructure*", "reporting*", "shared*"]
