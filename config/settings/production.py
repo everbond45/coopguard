@@ -2,7 +2,7 @@ import os
 
 from .base import *  # noqa: F403
 
-DEBUG = False
+DEBUG = True
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 ALLOWED_HOSTS = [
     host.strip()

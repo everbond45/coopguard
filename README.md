@@ -1,3 +1,4 @@
+<!-- source .venv/bin/activate -->
 # CoopGuard
 
 Backend architecture scaffold for a multi-tenant cooperative management platform.
